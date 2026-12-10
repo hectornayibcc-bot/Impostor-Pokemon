@@ -387,7 +387,7 @@ function renderHost(){
   g.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const p=H.players.find(x=>x.id===b.dataset.k);if(p&&confirm('¿Sacar a '+p.name+' de la sala?')){if(p.conn)try{p.conn.send({t:'kicked'});}catch(e){}H.players=H.players.filter(x=>x!==p);renderHost()}});
   // ajustes
   $('#hOpts').classList.toggle('hidden',!(ph==='lobby'||ph==='end'));
-  const chips=(el,opts,key)=>{el.innerHTML=opts.map(([v,l])=>'<button data-v="'+v+'" class="'+(H.set[key]===v?'on':'')+'">'+l+'</button>').join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;H.set[key]=isNaN(+v)?(v==='true'?true:v==='false'?false:v):+v;store.set('hostset',H.set);if(key==='theme')applyTheme(H.set.theme);renderHost();sendAll()})};
+  const chips=(el,opts,key)=>{el.innerHTML=opts.map(([v,l])=>'<button data-v="'+v+'" class="'+(String(H.set[key])===String(v)?'on':'')+'">'+l+'</button>').join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;H.set[key]=isNaN(+v)?(v==='true'?true:v==='false'?false:v):+v;store.set('hostset',H.set);if(key==='theme')applyTheme(H.set.theme);renderHost();sendAll()})};
   chips($('#oCat'),[['pokemon','Pokémon'],['legend','Legendarios'],['starter','Iniciales'],['items','Objetos']],'cat');
   chips($('#oGen'),[[0,'Todas'],...[1,2,3,4,5,6,7,8,9].map(g=>[g,g+'. '+REG[g]])],'gen');
   chips($('#oImp'),[[1,'1 impostor'],[2,'2 impostores']],'nImp');
