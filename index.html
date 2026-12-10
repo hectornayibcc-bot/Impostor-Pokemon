@@ -295,8 +295,7 @@ function viewFor(p){
     v.me.role=imp?'imp':'crew';
     v.catLabel=H.secret.catLabel;
     if(!imp) v.me.card={name:H.secret.name,img:H.secret.img};
-    else if(H.set.hint&&H.set.hint!=='none'){const h=H.secret.hint||{};
-      v.me.hint=H.set.hint==='cat'?{t:'Categoría: '+H.secret.catLabel}:H.set.hint==='similar'&&h.simName?{t:'Mismo tipo ('+h.simTy+') que '+h.simName,img:h.simImg}:{t:h.tl||H.secret.catLabel}}
+    else{const h=impHint();if(h){v.me.hint=h.t;if(h.img)v.me.hintImg=h.img}}
     if(imp&&H.impostors.length>1) v.me.partners=H.impostors.filter(i=>i!==p.id).map(i=>(H.players.find(x=>x.id===i)||{}).name);
   }
   if(H.phase==='reveal'||H.phase==='end') v.result=H.result;
@@ -314,6 +313,13 @@ function pickSecret(){
   if(s.gen){list=list.filter(p=>p[2]===s.gen);lab+=' de '+REG[s.gen]}
   if(!list.length)list=POKE;
   const p=pick(list);const sec={id:p[0],name:p[1],img:pokeImg(p[0]),catLabel:lab};sec.hint=makeHint(sec,list);return sec;
+}
+function impHint(){
+  const m=H.set.hint;if(!H.secret||m==='none'||m===false)return null;
+  const h=H.secret.hint||{};
+  if(m==='cat'||m===true||m==='true')return{t:'Categoría: '+H.secret.catLabel};
+  if(m==='similar'&&h.simName)return{t:'Mismo tipo ('+h.simTy+') que '+h.simName,img:h.simImg};
+  return{t:h.tl||('Categoría: '+H.secret.catLabel)};
 }
 function makeHint(sec,list){
   const words=sec.name.trim().split(/\s+/),L=sec.name.replace(/[^A-Za-zÀ-ÿ]/g,'').length;
@@ -388,7 +394,7 @@ function renderHost(){
   const sec=$('#hSecret');
   if(ph!=='lobby'&&(H.showSecret||ph==='end')&&H.secret){
     sec.classList.remove('hidden');
-    sec.innerHTML='<img src="'+H.secret.img+'"><div><div class="muted">Secreto ('+esc(H.secret.catLabel)+')</div><div style="font-weight:900;font-size:24px;text-transform:uppercase">'+esc(H.secret.name)+'</div><div class="muted">Impostor: <b style="color:#ff6060">'+esc(H.impostors.map(i=>(H.players.find(x=>x.id===i)||{}).name).join(', '))+'</b></div></div>';
+    sec.innerHTML='<img src="'+H.secret.img+'"><div><div class="muted">Secreto ('+esc(H.secret.catLabel)+')</div><div style="font-weight:900;font-size:24px;text-transform:uppercase">'+esc(H.secret.name)+'</div><div class="muted">Impostor: <b style="color:#ff6060">'+esc(H.impostors.map(i=>(H.players.find(x=>x.id===i)||{}).name).join(', '))+'</b></div>'+(impHint()?'<div class="muted">Pista del impostor: <b style="color:#ffd040">'+esc(impHint().t)+'</b></div>':'')+'</div>';
   }else sec.classList.add('hidden');
   // jugadores
   const tally=ph==='reveal'&&H.result?H.result.tally:{};
@@ -485,7 +491,7 @@ function renderPlayer(){
 function secretCard(me,s){
   if(!me.role) return '';
   if(!C.show) return '<div class="pbox secretCard"><div class="cover"><span class="q">?</span>TOCA PARA VER<br>TU CARTA</div><div class="tapHint">TÁPALA SI ESTÁS EN STREAM</div></div>';
-  if(me.role==='imp') return '<div class="pbox secretCard imp"><div class="impT">ERES EL<br>IMPOSTOR</div>'+(me.hint?'<div class="k">TU PISTA:</div>'+(me.hint.img?'<img class="s" style="width:110px;height:110px" src="'+me.hint.img+'">':'')+'<div class="n" style="font-size:20px;color:#ffd0d0">'+esc(typeof me.hint==='string'?me.hint:me.hint.t)+'</div>':'<div class="k">NO SABES EL SECRETO</div>')+(me.partners&&me.partners.length?'<div class="k">TU COMPAÑERO: '+esc(me.partners.join(', ')).toUpperCase()+'</div>':'')+'<div class="tapHint">DISIMULA… · TOCA PARA OCULTAR</div></div>';
+  if(me.role==='imp') return '<div class="pbox secretCard imp"><div class="impT">ERES EL<br>IMPOSTOR</div>'+(me.hint?'<div class="k">TU PISTA:</div>'+(me.hintImg?'<img class="s" style="width:110px;height:110px" src="'+me.hintImg+'">':'')+'<div class="n" style="font-size:20px;color:#ffd0d0">'+esc(typeof me.hint==='string'?me.hint:me.hint.t)+'</div>':'<div class="k">NO SABES EL SECRETO</div>')+(me.partners&&me.partners.length?'<div class="k">TU COMPAÑERO: '+esc(me.partners.join(', ')).toUpperCase()+'</div>':'')+'<div class="tapHint">DISIMULA… · TOCA PARA OCULTAR</div></div>';
   return '<div class="pbox secretCard"><img class="s" src="'+me.card.img+'"><div class="n">'+esc(me.card.name)+'</div><div class="k">'+esc(s.catLabel||'').toUpperCase()+'</div><div class="tapHint">TOCA PARA OCULTAR</div></div>';
 }
 function miniList(players,pts){
